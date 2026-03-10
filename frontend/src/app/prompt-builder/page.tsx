@@ -6,14 +6,14 @@ import { PageHeader } from "@/components/page-header";
 import { api } from "@/lib/api";
 
 export default function PromptBuilderPage() {
-  const [role, setRole] = useState("a senior AI solutions architect");
-  const [task, setTask] = useState("Generate a production-grade agent system prompt for extracting structured business insights.");
-  const [constraints, setConstraints] = useState("Never fabricate facts\nUse deterministic wording\nRespect instruction hierarchy");
-  const [outputFormat, setOutputFormat] = useState("Return JSON with fields: summary, assumptions, extracted_entities, confidence");
-  const [examples, setExamples] = useState("Input: transcript text ... -> Output: JSON summary");
-  const [edgeCases, setEdgeCases] = useState("Missing transcript data\nAmbiguous values\nConflicting source statements");
-  const [title, setTitle] = useState("Insight Extractor Agent");
-  const [category, setCategory] = useState("DATA_EXTRACTION");
+  const [role, setRole] = useState("");
+  const [task, setTask] = useState("");
+  const [constraints, setConstraints] = useState("");
+  const [outputFormat, setOutputFormat] = useState("");
+  const [examples, setExamples] = useState("");
+  const [edgeCases, setEdgeCases] = useState("");
+  const [title, setTitle] = useState("");
+  const [category, setCategory] = useState("");
   const [compiledPrompt, setCompiledPrompt] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -62,6 +62,9 @@ export default function PromptBuilderPage() {
         <section className="space-y-3 rounded-2xl border border-slate-200 p-4">
           <input className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Prompt title" />
           <select className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" value={category} onChange={(event) => setCategory(event.target.value)}>
+            <option value="" disabled>
+              Select prompt category
+            </option>
             <option value="AI_AGENT">AI Agent</option>
             <option value="CHATBOT">Chatbot</option>
             <option value="SUMMARIZATION">Summarization</option>
@@ -70,12 +73,12 @@ export default function PromptBuilderPage() {
             <option value="MARKETING_CONTENT">Marketing Content</option>
             <option value="DATA_EXTRACTION">Data Extraction</option>
           </select>
-          <textarea className="h-20 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" value={role} onChange={(event) => setRole(event.target.value)} placeholder="Role" />
+          <textarea className="h-20 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" value={role} onChange={(event) => setRole(event.target.value)} placeholder="Role definition" />
           <textarea className="h-24 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" value={task} onChange={(event) => setTask(event.target.value)} placeholder="Task instructions" />
           <textarea className="h-24 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" value={constraints} onChange={(event) => setConstraints(event.target.value)} placeholder="One constraint per line" />
-          <textarea className="h-20 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" value={outputFormat} onChange={(event) => setOutputFormat(event.target.value)} placeholder="Output format" />
-          <textarea className="h-16 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" value={examples} onChange={(event) => setExamples(event.target.value)} placeholder="Examples" />
-          <textarea className="h-16 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" value={edgeCases} onChange={(event) => setEdgeCases(event.target.value)} placeholder="Edge cases" />
+          <textarea className="h-20 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" value={outputFormat} onChange={(event) => setOutputFormat(event.target.value)} placeholder="Output format and schema" />
+          <textarea className="h-16 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" value={examples} onChange={(event) => setExamples(event.target.value)} placeholder="Optional examples (one per line)" />
+          <textarea className="h-16 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" value={edgeCases} onChange={(event) => setEdgeCases(event.target.value)} placeholder="Optional edge cases (one per line)" />
 
           <div className="flex gap-2">
             <button className="rounded-lg bg-cyan-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-60" onClick={onCompile} disabled={loading}>

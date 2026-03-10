@@ -7,8 +7,8 @@ import { api } from "@/lib/api";
 
 export default function PromptOptimizerPage() {
   const [promptId, setPromptId] = useState("");
-  const [objective, setObjective] = useState("Increase determinism and reduce hallucination risk");
-  const [prompt, setPrompt] = useState("Role Definition\nYou are a data analyst...\nTask Instructions\nSummarize quarterly report findings...");
+  const [objective, setObjective] = useState("");
+  const [prompt, setPrompt] = useState("");
   const [result, setResult] = useState("");
   const [changes, setChanges] = useState<string[]>([]);
 
@@ -36,7 +36,7 @@ export default function PromptOptimizerPage() {
         <section className="space-y-3 rounded-2xl border border-slate-200 p-4">
           <input className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" placeholder="Prompt ID" value={promptId} onChange={(event) => setPromptId(event.target.value)} />
           <input className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" placeholder="Optimization objective" value={objective} onChange={(event) => setObjective(event.target.value)} />
-          <textarea className="h-[420px] w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" value={prompt} onChange={(event) => setPrompt(event.target.value)} />
+          <textarea className="h-[420px] w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" placeholder="Paste an existing system prompt" value={prompt} onChange={(event) => setPrompt(event.target.value)} />
           <button className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white" onClick={onOptimize}>
             Optimize Prompt
           </button>

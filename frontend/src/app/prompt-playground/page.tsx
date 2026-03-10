@@ -8,7 +8,7 @@ import { api } from "@/lib/api";
 export default function PromptPlaygroundPage() {
   const [promptId, setPromptId] = useState("");
   const [promptVersionId, setPromptVersionId] = useState("");
-  const [userInput, setUserInput] = useState("Summarize this customer support transcript and extract key issues.");
+  const [userInput, setUserInput] = useState("");
   const [result, setResult] = useState<string>("");
 
   const onRun = async () => {
@@ -36,7 +36,7 @@ export default function PromptPlaygroundPage() {
         <div className="space-y-3 rounded-2xl border border-slate-200 p-4">
           <input className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" placeholder="Prompt ID" value={promptId} onChange={(event) => setPromptId(event.target.value)} />
           <input className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" placeholder="Prompt Version ID" value={promptVersionId} onChange={(event) => setPromptVersionId(event.target.value)} />
-          <textarea className="h-44 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" value={userInput} onChange={(event) => setUserInput(event.target.value)} />
+          <textarea className="h-44 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" placeholder="Enter user input to test against selected prompt version" value={userInput} onChange={(event) => setUserInput(event.target.value)} />
           <button className="rounded-lg bg-cyan-600 px-4 py-2 text-sm font-medium text-white" onClick={onRun}>
             Run Comparison
           </button>
