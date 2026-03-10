@@ -1,0 +1,190 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum PromptCategory {
+  AI_AGENT
+  CHATBOT
+  SUMMARIZATION
+  TRANSCRIPTION
+  CODING_ASSISTANT
+  MARKETING_CONTENT
+  DATA_EXTRACTION
+}
+
+enum Provider {
+  OPENAI
+  ANTHROPIC
+  LOCAL
+}
+
+enum RunStatus {
+  QUEUED
+  RUNNING
+  SUCCEEDED
+  FAILED
+}
+
+enum ExportFormat {
+  MARKDOWN
+  JSON
+  YAML
+  PYTHON
+  TYPESCRIPT
+}
+
+enum WorkspaceRole {
+  OWNER
+  ADMIN
+  EDITOR
+  VIEWER
+}
+
+model Workspace {
+  id          String      @id @default(cuid())
+  name        String
+  slug        String      @unique
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  users       User[]
+  prompts     Prompt[]
+  templates   Template[]
+  runs        Run[]
+  audits      AuditLog[]
+  exports     ExportArtifact[]
+}
+
+model User {
+  id          String        @id @default(cuid())
+  email       String        @unique
+  name        String
+  role        WorkspaceRole @default(EDITOR)
+  workspaceId String
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  workspace   Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+}
+
+model Prompt {
+  id          String          @id @default(cuid())
+  workspaceId String
+  title       String
+  category    PromptCategory
+  description String?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  workspace   Workspace       @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  versions    PromptVersion[]
+  runs        Run[]
+
+  @@index([workspaceId])
+}
+
+model PromptVersion {
+  id                    String         @id @default(cuid())
+  promptId              String
+  versionNumber         Int
+  roleDefinition        String
+  capabilityBoundaries  String
+  taskInstructions      String
+  processingRules       String
+  outputFormat          String
+  constraints           String
+  edgeCases             String
+  compiledPrompt        String
+  optimizerNotes        String?
+  createdAt             DateTime       @default(now())
+  prompt                Prompt         @relation(fields: [promptId], references: [id], onDelete: Cascade)
+  runs                  Run[]
+  scores                Score[]
+  exports               ExportArtifact[]
+
+  @@unique([promptId, versionNumber])
+}
+
+model Template {
+  id          String         @id @default(cuid())
+  workspaceId String
+  name        String
+  category    PromptCategory
+  description String?
+  content     String
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  workspace   Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, category])
+}
+
+model Run {
+  id              String      @id @default(cuid())
+  workspaceId     String
+  promptId        String
+  promptVersionId String
+  status          RunStatus   @default(QUEUED)
+  inputPayload    Json
+  startedAt       DateTime?
+  completedAt     DateTime?
+  createdAt       DateTime    @default(now())
+  workspace       Workspace   @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  prompt          Prompt      @relation(fields: [promptId], references: [id], onDelete: Cascade)
+  promptVersion   PromptVersion @relation(fields: [promptVersionId], references: [id], onDelete: Cascade)
+  results         RunResult[]
+
+  @@index([workspaceId, createdAt])
+}
+
+model RunResult {
+  id              String    @id @default(cuid())
+  runId           String
+  provider        Provider
+  model           String
+  output          String
+  latencyMs       Int
+  tokenUsage      Int?
+  estimatedCost   Float?
+  createdAt       DateTime  @default(now())
+  run             Run       @relation(fields: [runId], references: [id], onDelete: Cascade)
+}
+
+model Score {
+  id                    String        @id @default(cuid())
+  promptVersionId       String
+  clarity               Int
+  determinism           Int
+  structure             Int
+  hallucinationRisk     Int
+  instructionHierarchy  Int
+  overall               Int
+  feedback              Json
+  createdAt             DateTime      @default(now())
+  promptVersion         PromptVersion @relation(fields: [promptVersionId], references: [id], onDelete: Cascade)
+}
+
+model ExportArtifact {
+  id              String        @id @default(cuid())
+  workspaceId     String
+  promptVersionId String
+  format          ExportFormat
+  filename        String
+  content         String
+  createdAt       DateTime      @default(now())
+  workspace       Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  promptVersion   PromptVersion @relation(fields: [promptVersionId], references: [id], onDelete: Cascade)
+}
+
+model AuditLog {
+  id          String    @id @default(cuid())
+  workspaceId String
+  actor       String
+  action      String
+  resource    String
+  metadata    Json?
+  createdAt   DateTime  @default(now())
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+}
